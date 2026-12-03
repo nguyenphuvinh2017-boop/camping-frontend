@@ -46,7 +46,7 @@ import {
 } from 'lucide-react';
 import AiCampingChatbot from './AiCampingChatbot';
 
-const API_BASE = 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
 // Chuẩn hóa tiếng Việt bỏ dấu để tìm kiếm thông minh theo Họ, Đệm, Tên
 const removeVietnameseTones = (str) => {
