@@ -98,7 +98,6 @@ Quý khách có thể chọn câu hỏi gợi ý bên dưới hoặc nhập câu
 
   return (
     <div style={{ position: 'fixed', right: '24px', bottom: '24px', zIndex: 9999 }}>
-      {/* Floating Toggle Button */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
@@ -148,7 +147,6 @@ Quý khách có thể chọn câu hỏi gợi ý bên dưới hoặc nhập câu
         </button>
       )}
 
-      {/* Chatbot Window */}
       {isOpen && (
         <div style={{
           width: '390px',
@@ -164,7 +162,6 @@ Quý khách có thể chọn câu hỏi gợi ý bên dưới hoặc nhập câu
           overflow: 'hidden',
           animation: 'fadeIn 0.2s ease-out'
         }}>
-          {/* Header */}
           <div style={{
             background: 'linear-gradient(135deg, #047857, #059669)',
             color: '#ffffff',
@@ -234,7 +231,6 @@ Quý khách có thể chọn câu hỏi gợi ý bên dưới hoặc nhập câu
             </div>
           </div>
 
-          {/* Mini Live Weather Strip */}
           <div style={{
             background: '#f8fafc',
             borderBottom: '1px solid #e2e8f0',
@@ -271,7 +267,6 @@ Quý khách có thể chọn câu hỏi gợi ý bên dưới hoặc nhập câu
             )}
           </div>
 
-          {/* Messages Body */}
           <div style={{
             flex: 1,
             overflowY: 'auto',
@@ -327,7 +322,6 @@ Quý khách có thể chọn câu hỏi gợi ý bên dưới hoặc nhập câu
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Prompts */}
           <div style={{
             padding: '6px 10px',
             background: '#f8fafc',
@@ -369,7 +363,6 @@ Quý khách có thể chọn câu hỏi gợi ý bên dưới hoặc nhập câu
             ))}
           </div>
 
-          {/* Input Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -427,11 +420,9 @@ Quý khách có thể chọn câu hỏi gợi ý bên dưới hoặc nhập câu
   );
 }
 
-// Logic bộ máy tri thức AI Camping
 function generateBotReply(rawQuery, iotData, thietBiList) {
   const q = rawQuery.toLowerCase();
 
-  // 1. CHỦ ĐỀ THỜI TIẾT & VI KHÍ HẬU IOT
   if (
     q.includes('thời tiết') ||
     q.includes('thoi tiet') ||
@@ -469,7 +460,6 @@ function generateBotReply(rawQuery, iotData, thietBiList) {
 ${advice}`;
   }
 
-  // 2. GÓI CẮM TRẠI 4 NGƯỜI
   if (
     q.includes('4 người') ||
     q.includes('4 nguoi') ||
@@ -502,7 +492,6 @@ Tổng chi phí thuê ước tính: 360.000 đ/ngày.
 Tổng cọc bàn giao: 1.350.000 đ (Được hoàn trả 100% ngay khi quý khách trả đồ).`;
   }
 
-  // 3. GÓI CẮM TRẠI 2 NGƯỜI (CẶP ĐÔI / BẠN BÈ)
   if (
     q.includes('2 người') ||
     q.includes('2 nguoi') ||
@@ -535,7 +524,6 @@ Tổng cọc bàn giao: 890.000 đ (Hoàn trả đủ 100% khi trả lại thi�
 Trọng lượng trọn bộ chỉ khoảng 7kg, chở xe máy rất tiện lợi.`;
   }
 
-  // 4. GÓI GIA ĐÌNH HOẶC ĐOÀN ĐÔNG
   if (
     q.includes('gia đình') ||
     q.includes('gia dinh') ||
@@ -551,7 +539,6 @@ Trọng lượng trọn bộ chỉ khoảng 7kg, chở xe máy rất tiện lợ
 • Ánh sáng: Bố trí ít nhất 2 đèn cắm trại công suất lớn để thắp sáng toàn bộ khu vực lều vào ban đêm.`;
   }
 
-  // 5. CHÍNH SÁCH ĐẶT CỌC & HOÀN TRẢ CỌC
   if (
     q.includes('cọc') ||
     q.includes('coc') ||
@@ -577,7 +564,6 @@ Khi trả thiết bị, nhân viên kiểm tra tình trạng đồ hoạt độn
 Chỉ khấu trừ nếu thiết bị bị rách thủng do than lửa, gãy khung hoặc mất phụ kiện (mức khấu trừ theo giá niêm yết trong biên bản đối soát).`;
   }
 
-  // 5.1. THANH TOÁN TRỰC TUYẾN VNPAY SANDBOX (TUẦN 9)
   if (
     q.includes('vnpay') ||
     q.includes('thanh toán') ||
@@ -598,7 +584,6 @@ Chỉ khấu trừ nếu thiết bị bị rách thủng do than lửa, gãy khu
 • Hoàn tiền cọc: Ngay khi khách hoàn tất nghiệm thu trả đồ tại bãi trại, hệ thống hoàn trả 100% tiền cọc về tài khoản của quý khách.`;
   }
 
-  // 5.2. VẬN CHUYỂN GIAO HÀNG NHANH - GHN SANDBOX (TUẦN 9)
   if (
     q.includes('vận chuyển') ||
     q.includes('van chuyen') ||
@@ -622,7 +607,6 @@ Chỉ khấu trừ nếu thiết bị bị rách thủng do than lửa, gãy khu
 • Đóng gói chuyên dụng: Trang thiết bị dã ngoại cồng kềnh (lều, bàn ghế, bếp ga) được đóng gói thùng niêm phong cẩn thận.`;
   }
 
-  // 6. QUY TRÌNH THUÊ VÀ NHẬN ĐỒ
   if (
     q.includes('quy trình') ||
     q.includes('quy trinh') ||
@@ -644,7 +628,6 @@ Chỉ khấu trừ nếu thiết bị bị rách thủng do than lửa, gãy khu
 • Bước 5 - Trả đồ và nhận cọc: Sau khi kết thúc đợt cắm trại, mang thiết bị về quầy trả để nhân viên nghiệm thu và nhận lại 100% tiền cọc.`;
   }
 
-  // 7. TRA CỨU DANH MỤC THIẾT BỊ CỤ THỂ TRONG KHO
   if (
     q.includes('lều') ||
     q.includes('leu') ||
@@ -678,7 +661,6 @@ Chỉ khấu trừ nếu thiết bị bị rách thủng do than lửa, gãy khu
     }
   }
 
-  // 8. CÂU TRẢ LỜI MẶC ĐỊNH
   return `Cảm ơn quý khách đã gửi câu hỏi!
 
 Bộ phận hỗ trợ Trạm Dã Ngoại có thể giải đáp nhanh cho quý khách các vấn đề sau:

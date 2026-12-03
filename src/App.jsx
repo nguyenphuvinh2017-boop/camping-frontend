@@ -48,7 +48,6 @@ import AiCampingChatbot from './AiCampingChatbot';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
 
-// Chuẩn hóa tiếng Việt bỏ dấu để tìm kiếm thông minh theo Họ, Đệm, Tên
 const removeVietnameseTones = (str) => {
   if (!str) return '';
   return String(str)
@@ -61,7 +60,6 @@ const removeVietnameseTones = (str) => {
 };
 
 export default function App() {
-  // Authentication & RBAC State
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       const saved = localStorage.getItem('currentUser');
@@ -110,21 +108,17 @@ export default function App() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  // Hiện / Ẩn mật khẩu
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
 
-  // Quên mật khẩu
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotMatKhauMoi, setForgotMatKhauMoi] = useState('');
   const [forgotSuccess, setForgotSuccess] = useState('');
   const [forgotLoading, setForgotLoading] = useState(false);
 
-  // Order Success Modal State
   const [orderSuccess, setOrderSuccess] = useState(null);
 
-  // Booking Dates
   const [ngayNhan, setNgayNhan] = useState(() => {
     const today = new Date();
     return today.toISOString().split('T')[0];
@@ -135,7 +129,6 @@ export default function App() {
     return next3Days.toISOString().split('T')[0];
   });
 
-  // Customer Form State
   const [hoTenKhach, setHoTenKhach] = useState(() => (currentUser?.vaiTro === 'Customer' ? currentUser.hoTen : ''));
   const [sdtKhach, setSdtKhach] = useState(() => (currentUser?.vaiTro === 'Customer' ? (currentUser.soDienThoai || '') : ''));
   const [emailKhach, setEmailKhach] = useState(() => (currentUser?.vaiTro === 'Customer' ? (currentUser.email || '') : ''));
@@ -145,7 +138,6 @@ export default function App() {
   const [sdtError, setSdtError] = useState('');
   const [authSdtError, setAuthSdtError] = useState('');
 
-  // Xử lý kiểm tra số điện thoại (tối đa đúng 10 số, cảnh báo khi nhập quá)
   const handleSdtKhachChange = (e) => {
     const rawVal = e.target.value;
     const onlyDigits = rawVal.replace(/\D/g, '');
@@ -172,7 +164,6 @@ export default function App() {
     }
   };
 
-  // Tự động đồng bộ thông tin khách hàng và phân quyền tab khi tài khoản đăng nhập thay đổi
   useEffect(() => {
     if (currentUser?.vaiTro === 'Customer') {
       if (currentUser.hoTen) setHoTenKhach(currentUser.hoTen);
@@ -185,7 +176,6 @@ export default function App() {
       setHoTenKhach('');
       setEmailKhach('');
       setSdtKhach('');
-      // Nhân viên chỉ quản lý đơn thuê và PDF, không được vào tab kho & Excel
       if (activeTab === 'history' || activeTab === 'admin') {
         setActiveTab('pdf');
       }
@@ -203,22 +193,18 @@ export default function App() {
     }
   }, [currentUser]);
 
-  // Bảo vệ phân quyền chặt chẽ: Nhân viên kiểm kê (Staff) không được phép truy cập tab admin
   useEffect(() => {
     if (currentUser?.vaiTro === 'Staff' && activeTab === 'admin') {
       setActiveTab('pdf');
     }
   }, [currentUser, activeTab]);
 
-  // Cart State
   const [cart, setCart] = useState([]);
   const [showCartModal, setShowCartModal] = useState(false);
 
-  // Admin Excel upload state
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadStatus, setUploadStatus] = useState(null);
 
-  // Admin Quản lý thiết bị (Thêm / Sửa / Xóa)
   const [modalThietBi, setModalThietBi] = useState({
     isOpen: false,
     mode: 'create', // 'create' | 'edit'
@@ -236,18 +222,15 @@ export default function App() {
     }
   });
 
-  // Orders and PDF State
   const [danhSachDon, setDanhSachDon] = useState([]);
   const [pdfMaDon, setPdfMaDon] = useState('');
   const [adminOrderPage, setAdminOrderPage] = useState(1);
   const [adminOrderSearch, setAdminOrderSearch] = useState('');
   const [adminOrderStatusFilter, setAdminOrderStatusFilter] = useState('ALL');
 
-  // IoT Live Telemetry & History (Tuần 8)
   const [iotData, setIotData] = useState(null);
   const [iotHistory, setIotHistory] = useState([]);
 
-  // Vận chuyển GHN & Thanh toán VNPAY Sandbox (Tuần 9)
   const [deliveryMethod, setDeliveryMethod] = useState('TAI_TRAM'); // 'TAI_TRAM' | 'GHN_EXPRESS'
   const [deliveryLocation, setDeliveryLocation] = useState('HO_TRI_AN');
   const [ghnInfo, setGhnInfo] = useState({
@@ -260,7 +243,6 @@ export default function App() {
   const [vnpayModal, setVnpayModal] = useState({ isOpen: false, paymentUrl: '', maDon: '', soTien: 0 });
   const [vnpayResultModal, setVnpayResultModal] = useState(null);
 
-  // Lịch sử đơn thuê / giỏ hàng
   const [lichSuList, setLichSuList] = useState([]);
   const [lichSuLoading, setLichSuLoading] = useState(false);
   const [lichSuSearch, setLichSuSearch] = useState('');
@@ -300,7 +282,6 @@ export default function App() {
 
   const isAdminOrStaff = currentUser && (currentUser.vaiTro === 'Admin' || currentUser.vaiTro === 'Staff');
 
-  // Chuyển đổi chuẩn hóa chuỗi thời gian UTC từ Backend sang giờ địa phương
   const parseUtcDate = (dateStr) => {
     if (!dateStr) return null;
     const cleanStr = dateStr.endsWith('Z') ? dateStr : `${dateStr}Z`;
@@ -308,7 +289,6 @@ export default function App() {
     return isNaN(parsed.getTime()) ? new Date(dateStr) : parsed;
   };
 
-  // Tính số ngày thuê
   const tinhSoNgayThue = () => {
     const start = new Date(ngayNhan);
     const end = new Date(ngayTra);
@@ -319,7 +299,6 @@ export default function App() {
 
   const soNgayThue = tinhSoNgayThue();
 
-  // Load danh sách thiết bị từ Backend
   const loadThietBi = async () => {
     setLoading(true);
     try {
@@ -337,7 +316,6 @@ export default function App() {
 
   const [updatingMaDon, setUpdatingMaDon] = useState(null);
 
-  // Load danh sách đơn thuê gần đây
   const loadDanhSachDon = async () => {
     try {
       const res = await fetch(`${API_BASE}/donthue?limit=100`);
@@ -350,7 +328,6 @@ export default function App() {
     }
   };
 
-  // Nhân viên cập nhật trạng thái đơn (Xác nhận bàn giao / Nghiệm thu hoàn cọc)
   const handleCapNhatTrangThaiDon = async (maDon, trangThaiMoi, ghiChu) => {
     setUpdatingMaDon(maDon);
     try {
@@ -384,7 +361,6 @@ export default function App() {
     }
   };
 
-  // Load dữ liệu IoT mới nhất
   const loadIotData = async () => {
     try {
       const res = await fetch(`${API_BASE}/dulieucambien/moi-nhat?maTram=campsite1`);
@@ -397,7 +373,6 @@ export default function App() {
     }
   };
 
-  // Load lịch sử đo đạc vi khí hậu IoT (Tuần 8)
   const loadIotHistory = async () => {
     try {
       const res = await fetch(`${API_BASE}/dulieucambien/nhat-ky?limit=15`);
@@ -410,7 +385,6 @@ export default function App() {
     }
   };
 
-  // Tính phí vận chuyển Giao Hàng Nhanh (GHN Sandbox) (Tuần 9)
   const fetchGhnFee = async (method, location, cartItems) => {
     if (method === 'TAI_TRAM') {
       setGhnInfo({
@@ -443,7 +417,6 @@ export default function App() {
     }
   };
 
-  // Kiểm tra callback thanh toán VNPAY Sandbox từ URL trình duyệt (Tuần 9)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.has('vnp_ResponseCode') || params.get('vnpay') === 'result') {
@@ -470,11 +443,10 @@ export default function App() {
     const interval = setInterval(() => {
       loadIotData();
       loadIotHistory();
-    }, 2000); // Tự động cập nhật dữ liệu và biểu đồ mỗi 2 giây
+    }, 2000);
     return () => clearInterval(interval);
   }, []);
 
-  // Thêm vào giỏ hàng
   const addToCart = (item) => {
     if (isAdminOrStaff) {
       alert('Tài khoản Quản trị viên/Nhân viên không thể tự thuê thiết bị của hệ thống!\nVui lòng đăng xuất hoặc sử dụng tài khoản Khách hàng.');
@@ -491,7 +463,6 @@ export default function App() {
     });
   };
 
-  // Thay đổi số lượng trong giỏ
   const updateQuantity = (maThietBi, delta) => {
     setCart((prev) =>
       prev
@@ -506,7 +477,6 @@ export default function App() {
     );
   };
 
-  // Tổng tiền trong giỏ hàng
   const tongTienThue = cart.reduce(
     (sum, x) => sum + x.donGiaThueNgay * x.soLuong * soNgayThue,
     0
@@ -515,7 +485,6 @@ export default function App() {
   const phiGhnHienTai = deliveryMethod === 'GHN_EXPRESS' ? (ghnInfo.phiVanChuyen || 0) : 0;
   const tongThanhToan = tongTienThue + tongTienCoc + phiGhnHienTai;
 
-  // Xử lý Đăng nhập
   const handleLogin = async (e) => {
     if (e) e.preventDefault();
     if (!authEmail.trim() || !authMatKhau) {
@@ -562,7 +531,6 @@ export default function App() {
     }
   };
 
-  // Xử lý Quên mật khẩu / Đặt lại mật khẩu
   const handleQuenMatKhau = async (e) => {
     if (e) e.preventDefault();
     if (!forgotEmail.trim() || !forgotMatKhauMoi) {
@@ -604,7 +572,6 @@ export default function App() {
     }
   };
 
-  // Xử lý Đăng ký tài khoản Khách hàng mới
   const handleRegister = async (e) => {
     if (e) e.preventDefault();
     if (!authHoTen.trim() || !authEmail.trim() || !authMatKhau || !authSdt.trim()) {
@@ -657,7 +624,6 @@ export default function App() {
     }
   };
 
-  // Lưu thông tin khách hàng vào CSDL và localStorage
   const handleSaveCustomerInfo = async () => {
     if (!hoTenKhach.trim() || !sdtKhach.trim()) {
       alert('Vui lòng nhập đầy đủ Họ và tên và Số điện thoại!');
@@ -724,7 +690,6 @@ export default function App() {
     }
   };
 
-  // Đăng xuất
   const handleLogout = () => {
     localStorage.removeItem('currentUser');
     setCurrentUser(null);
@@ -734,7 +699,6 @@ export default function App() {
     setActiveTab('customer');
   };
 
-  // Xử lý Đặt thuê & Tạo Biên bản
   const handleXacNhanThue = async () => {
     if (isAdminOrStaff) {
       alert('Tài khoản Quản trị viên/Nhân viên không thể tự đặt thuê sản phẩm của chính mình!');
@@ -797,7 +761,6 @@ export default function App() {
         const tongTienCocThue = Number(resData.tongTienThue) + Number(resData.tongTienCoc) + (deliveryMethod === 'GHN_EXPRESS' ? ghnInfo.phiVanChuyen : 0);
 
         if (paymentMethod === 'VNPAY') {
-          // Khởi tạo giao dịch thanh toán VNPAY Sandbox (Tuần 9)
           try {
             const vnpRes = await fetch(`${API_BASE}/thanhtoan/vnpay-tao-url`, {
               method: 'POST',
@@ -841,7 +804,6 @@ export default function App() {
     }
   };
 
-  // Mở lại cổng thanh toán VNPAY (Quét mã QR) từ lịch sử đơn thuê khi chưa thanh toán xong
   const handleMoLaiThanhToanVnpay = async (don) => {
     const tongTienCocThue = Number(don.tongTienThue) + Number(don.tongTienCoc);
     try {
@@ -873,7 +835,6 @@ export default function App() {
     }
   };
 
-  // Xử lý Upload file Excel
   const handleUploadExcel = async (e) => {
     e.preventDefault();
     if (!uploadFile) {
@@ -905,9 +866,7 @@ export default function App() {
     }
   };
 
-  // Quản lý thiết bị: Mở modal thêm mới
   const handleOpenThemMoi = () => {
-    // Tự sinh mã thiết bị gợi ý dạng TB00x
     const maxIndex = thietBiList.reduce((max, item) => {
       const match = item.maThietBi.match(/^TB(\d+)$/i);
       if (match) {
@@ -936,7 +895,6 @@ export default function App() {
     });
   };
 
-  // Quản lý thiết bị: Mở modal chỉnh sửa
   const handleOpenChinhSua = (item) => {
     setModalThietBi({
       isOpen: true,
@@ -956,7 +914,6 @@ export default function App() {
     });
   };
 
-  // Quản lý thiết bị: Lưu dữ liệu (Thêm mới hoặc Cập nhật)
   const handleSaveThietBi = async (e) => {
     e.preventDefault();
     const { mode, data } = modalThietBi;
@@ -987,7 +944,6 @@ export default function App() {
     }
   };
 
-  // Quản lý thiết bị: Xóa thiết bị
   const handleXoaThietBi = async (item) => {
     const confirmXoa = window.confirm(`Bạn có chắc chắn muốn xóa thiết bị:\n[${item.maThietBi}] - ${item.tenThietBi} không?`);
     if (!confirmXoa) return;
@@ -1008,7 +964,6 @@ export default function App() {
     }
   };
 
-  // Quản lý thiết bị: Dọn dẹp dữ liệu rác (nếu nạp nhầm file Excel không đúng mẫu)
   const handleDonRac = async () => {
     const confirmDon = window.confirm('Hệ thống sẽ quét và dọn dẹp các mã thiết bị rác và danh mục rác do nạp nhầm file Excel.\nBạn có chắc chắn muốn tiến hành?');
     if (!confirmDon) return;
@@ -1023,7 +978,6 @@ export default function App() {
     }
   };
 
-  // Lọc sản phẩm theo danh mục & từ khóa
   const filteredProducts = thietBiList.filter((item) => {
     const matchCat = selectedCat === 'ALL' || item.maDanhMuc === selectedCat;
     const matchSearch =
@@ -1054,7 +1008,6 @@ export default function App() {
 
   return (
     <div>
-      {/* 1. HEADER CHÍNH */}
       <header className="header">
         <div className="container header-content">
           <div className="logo-area" onClick={() => setActiveTab('customer')}>
@@ -1067,7 +1020,6 @@ export default function App() {
             </div>
           </div>
 
-          {/* Navigation Tabs */}
           <nav className="nav-tabs">
             <button
               className={`tab-btn ${activeTab === 'customer' ? 'active' : ''}`}
@@ -1076,7 +1028,6 @@ export default function App() {
               <Tent size={16} /> Thuê thiết bị
             </button>
 
-            {/* CHỈ HIỂN THỊ KHI ĐĂNG NHẬP VỚI TÀI KHOẢN KHÁCH HÀNG */}
             {currentUser?.vaiTro === 'Customer' && (
               <button
                 className={`tab-btn ${activeTab === 'history' ? 'active' : ''}`}
@@ -1093,7 +1044,6 @@ export default function App() {
               <Activity size={16} /> Thời tiết bãi trại (IoT)
             </button>
 
-            {/* CHỈ HIỂN THỊ KHI ĐĂNG NHẬP VỚI QUYỀN ADMIN (QUẢN LÝ KHO VÀ EXCEL) */}
             {currentUser?.vaiTro === 'Admin' && (
               <button
                 className={`tab-btn ${activeTab === 'admin' ? 'active' : ''}`}
@@ -1104,7 +1054,6 @@ export default function App() {
               </button>
             )}
 
-            {/* HIỂN THỊ CHO ADMIN VÀ NHÂN VIÊN KIỂM KÊ (QUẢN LÝ ĐƠN THUÊ VÀ BIÊN BẢN) */}
             {isAdminOrStaff && (
               <button
                 className={`tab-btn ${activeTab === 'pdf' ? 'active' : ''}`}
@@ -1116,9 +1065,7 @@ export default function App() {
             )}
           </nav>
 
-          {/* Actions: Giỏ hàng & Tài khoản */}
           <div className="header-actions">
-            {/* NHÂN VIÊN / ADMIN KHÔNG THUÊ NÊN ẨN NÚT GIỎ HÀNG */}
             {!isAdminOrStaff && (
               <button className="cart-btn" onClick={() => setShowCartModal(true)}>
                 <ShoppingCart size={18} />
@@ -1167,9 +1114,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* 2. NỘI DUNG TỪNG TAB */}
       <main className="container" style={{ paddingTop: '20px' }}>
-        {/* Banner Quản trị viên và Nhân viên */}
         {isAdminOrStaff && (activeTab === 'admin' || activeTab === 'pdf') && (
           <div style={{ 
             background: '#eff6ff', 
@@ -1198,7 +1143,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Khóa bảo vệ phân quyền (nếu người dùng chưa đăng nhập hoặc Staff cố truy cập tab Quản trị kho) */}
         {activeTab === 'admin' && currentUser?.vaiTro !== 'Admin' && (
           <div style={{ textAlign: 'center', padding: '60px 20px', background: 'white', borderRadius: 'var(--radius)', border: '1px solid var(--border)', margin: '20px 0' }}>
             <Lock size={48} color="#ef4444" style={{ margin: '0 auto 16px' }} />
@@ -1233,10 +1177,8 @@ export default function App() {
             </button>
           </div>
         )}
-        {/* TAB 1: GIAO DIỆN KHÁCH HÀNG (THUÊ THIẾT BỊ) */}
         {activeTab === 'customer' && (
           <div>
-            {/* Cảnh báo chế độ Quản trị viên */}
             {isAdminOrStaff && (
               <div style={{ background: '#fef3c7', border: '1px solid #fde68a', color: '#92400e', padding: '12px 16px', borderRadius: '8px', fontSize: '0.85rem', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <AlertCircle size={18} color="#b45309" />
@@ -1246,7 +1188,6 @@ export default function App() {
               </div>
             )}
 
-            {/* Booking Calendar Bar */}
             <div className="hero-booking-bar">
               <div className="date-picker-group">
                 <div className="date-item">
@@ -1276,7 +1217,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Filter & Search Bar */}
             <div className="filter-row">
               <div className="cat-pills">
                 <button
@@ -1328,7 +1268,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Product Cards */}
             {loading ? (
               <p style={{ textAlign: 'center', padding: '40px' }}>Đang tải danh sách thiết bị...</p>
             ) : (
@@ -1430,7 +1369,6 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 2: QUẢN TRỊ KHO & XỬ LÝ FILE EXCEL */}
         {activeTab === 'admin' && (
           <div>
             <div className="admin-header-actions">
@@ -1480,7 +1418,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Form Upload Excel */}
             <div
               style={{
                 background: '#ffffff',
@@ -1531,7 +1468,6 @@ export default function App() {
               )}
             </div>
 
-            {/* Bảng danh sách thiết bị kho */}
             <div style={{ overflowX: 'auto', background: '#fff', borderRadius: 'var(--radius)', border: '1px solid var(--border)', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
               <table className="admin-table" style={{ margin: 0, width: '100%' }}>
                 <thead>
@@ -1622,7 +1558,6 @@ export default function App() {
               </table>
             </div>
 
-            {/* MODAL THÊM / SỬA THIẾT BỊ */}
             {modalThietBi.isOpen && (
               <div className="modal-overlay" onClick={() => setModalThietBi((prev) => ({ ...prev, isOpen: false }))}>
                 <div className="modal-content" style={{ maxWidth: '540px' }} onClick={(e) => e.stopPropagation()}>
@@ -1778,11 +1713,9 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 3: QUẢN LÝ ĐƠN THUÊ DÀNH CHO NHÂN VIÊN */}
         {activeTab === 'pdf' && (() => {
           const DON_THUE_PER_PAGE = 10;
 
-          // Lọc danh sách thông minh theo Họ -> Đệm -> Tên, SĐT, Mã đơn hoặc Email
           const filteredOrders = danhSachDon.filter((d) => {
             const rawQ = adminOrderSearch.trim().toLowerCase();
             if (!rawQ) {
@@ -1800,20 +1733,15 @@ export default function App() {
             const sdtClean = (kh.soDienThoai ? String(kh.soDienThoai) : '').replace(/\D/g, '');
             const maDonStr = (d.maDon ? String(d.maDon) : '').toLowerCase();
 
-            // 1. Tìm theo Họ và Tên: Hỗ trợ tìm theo thứ tự Họ -> Đệm -> Tên hoặc từ đầu của từng từ
             const nameWords = hoTenNorm.split(/\s+/).filter(Boolean);
             const matchName = hoTenNorm.startsWith(normQ) || nameWords.some(w => w.startsWith(normQ));
 
-            // 2. Tìm theo Email: Chỉ khớp username (phần trước @) khi nhập từ 3 ký tự, hoặc khớp toàn bộ khi có gõ ký tự @
-            // Tránh việc gõ chữ cái ngắn (như 'v', 'l') bị khớp bừa vào đuôi domain @camping.vn hay @gmail.com
             const matchEmail = isFullEmailQuery 
               ? emailStr.includes(rawQ) 
               : (rawQ.length >= 3 && emailUsername.startsWith(rawQ));
 
-            // 3. Tìm theo Số điện thoại: Chỉ kiểm tra khi từ khóa có chứa ít nhất 2 chữ số
             const matchPhone = cleanDigits.length >= 2 && sdtClean.includes(cleanDigits);
 
-            // 4. Tìm theo Mã đơn: Khớp khi từ khóa có tiền tố 'hd' hoặc là chuỗi số thứ tự đơn từ 3 số (vd: 007, 006)
             const matchMaDon = (rawQ.startsWith('hd') && maDonStr.includes(rawQ)) || 
                                (cleanDigits.length >= 3 && maDonStr.includes(cleanDigits));
 
@@ -1828,7 +1756,6 @@ export default function App() {
           const startIndex = (currentPage - 1) * DON_THUE_PER_PAGE;
           const currentOrders = filteredOrders.slice(startIndex, startIndex + DON_THUE_PER_PAGE);
 
-          // Đếm số lượng đơn theo từng trạng thái
           const countChoThanhToan = danhSachDon.filter(x => x.trangThai === 'ChoThanhToan').length;
           const countChoXacNhan = danhSachDon.filter(x => x.trangThai === 'ChoXacNhan').length;
           const countDangThue = danhSachDon.filter(x => x.trangThai === 'DangThue').length;
@@ -1859,9 +1786,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* BẢNG LỊCH SỬ KHÁCH HÀNG ĐẶT THUÊ */}
               <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px', marginBottom: '24px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
-                {/* THANH TÌM KIẾM THÔNG TIN KHÁCH HÀNG & BỘ LỌC TRẠNG THÁI */}
                 <div style={{
                   background: '#f8fafc',
                   border: '1px solid var(--border)',
@@ -1873,7 +1798,6 @@ export default function App() {
                   gap: '12px'
                 }}>
                   <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-                    {/* Ô tìm kiếm thông tin khách hàng */}
                     <div style={{ position: 'relative', flex: 1, minWidth: '280px' }}>
                       <Search size={18} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#64748b' }} />
                       <input
@@ -1926,7 +1850,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Bộ lọc trạng thái đơn */}
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-muted)' }}>Trạng thái đơn:</span>
                     
@@ -2140,7 +2063,6 @@ export default function App() {
                             </td>
                             <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                               <div style={{ display: 'flex', gap: '6px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
-                                {/* THÔNG BÁO CHO NHÂN VIÊN KHI KHÁCH CHƯA THANH TOÁN VNPAY */}
                                 {d.trangThai === 'ChoThanhToan' && (
                                   <span style={{
                                     fontSize: '0.75rem',
@@ -2158,7 +2080,6 @@ export default function App() {
                                   </span>
                                 )}
 
-                                {/* NÚT XÁC NHẬN BÀN GIAO CHO NHÂN VIÊN */}
                                 {d.trangThai === 'ChoXacNhan' && (
                                   <button
                                     type="button"
@@ -2185,7 +2106,6 @@ export default function App() {
                                   </button>
                                 )}
 
-                                {/* NÚT NGHIỆM THU & HOÀN CỌC KHI KHÁCH TRẢ ĐỒ */}
                                 {d.trangThai === 'DangThue' && (
                                   <button
                                     type="button"
@@ -2211,7 +2131,6 @@ export default function App() {
                                   </button>
                                 )}
 
-                                {/* Nút Xem Biên Bản PDF Mở Tab Mới */}
                                 <a
                                   href={`${API_BASE}/bienban/xuat-pdf/${d.maDon}`}
                                   target="_blank"
@@ -2231,7 +2150,6 @@ export default function App() {
                                   <span>Xem PDF</span>
                                 </a>
 
-                                {/* Nút Tải Biên Bản PDF */}
                                 <a
                                   href={`${API_BASE}/bienban/xuat-pdf/${d.maDon}?download=true`}
                                   download
@@ -2258,7 +2176,6 @@ export default function App() {
                   </div>
                 )}
 
-                {/* THANH PHÂN TRANG: 10 ĐƠN MỖI TRANG */}
                 {totalOrders > 0 && (
                   <div style={{
                     display: 'flex',
@@ -2313,7 +2230,6 @@ export default function App() {
                         <span>Trước</span>
                       </button>
 
-                      {/* Các nút số trang */}
                       {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
                         <button
                           key={pageNum}
@@ -2380,13 +2296,12 @@ export default function App() {
           );
         })()}
 
-        {/* TAB 4: GIÁM SÁT TRẠM IOT REALTIME */}
         {activeTab === 'iot' && (() => {
           const iotDate = iotData ? parseUtcDate(iotData.thoiGianDo) : null;
           const diffSeconds = typeof iotData?.secondsAgo === 'number'
             ? iotData.secondsAgo
             : (iotDate ? Math.floor((new Date() - iotDate) / 1000) : 999999);
-          const isIotOnline = diffSeconds >= -5 && diffSeconds < 15; // Phù hợp chu kỳ gửi 5s của ESP32 và độ trễ mạng di động 4G
+          const isIotOnline = diffSeconds >= -5 && diffSeconds < 15;
 
           return (
             <div>
@@ -2487,7 +2402,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* KHỐI CẢNH BÁO AN TOÀN VI KHÍ HẬU THÔNG MINH (TUẦN 8) */}
                   <div style={{
                     background: iotData.coMua ? '#eff6ff' : (iotData.nhietDo > 33 ? '#fffbeb' : '#ecfdf5'),
                     border: `1px solid ${iotData.coMua ? '#bfdbfe' : (iotData.nhietDo > 33 ? '#fde68a' : '#a7f3d0')}`,
@@ -2515,7 +2429,6 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* BIỂU ĐỒ DIỄN BIẾN NHIỆT ĐỘ & ĐỘ ẨM THEO THỜI GIAN (TUẦN 8) */}
                   <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: '12px', padding: '18px', marginBottom: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', flexWrap: 'wrap', gap: '8px' }}>
                       <div>
@@ -2558,17 +2471,13 @@ export default function App() {
 
                           return (
                             <svg viewBox="0 0 600 170" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
-                              {/* Grid lines */}
                               <line x1="20" y1="40" x2="580" y2="40" stroke="#f1f5f9" strokeDasharray="3 3" />
                               <line x1="20" y1="95" x2="580" y2="95" stroke="#f1f5f9" strokeDasharray="3 3" />
                               <line x1="20" y1="150" x2="580" y2="150" stroke="#e2e8f0" />
 
-                              {/* Đường nhiệt độ */}
                               <path d={tempPath} fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-                              {/* Đường độ ẩm */}
                               <path d={humPath} fill="none" stroke="#0284c7" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
-                              {/* Điểm nút */}
                               {pts.map((p, idx) => {
                                 const x = (idx / (pts.length - 1)) * 560 + 20;
                                 const yTemp = 150 - ((p.nhietDo - minTemp) / tempRange) * 110;
@@ -2591,7 +2500,6 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* BẢNG NHẬT KÝ QUAN TRẮC GẦN NHẤT (TUẦN 8) */}
                   <div style={{ background: '#ffffff', border: '1px solid var(--border)', borderRadius: '12px', padding: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                       <h4 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>
@@ -2659,7 +2567,6 @@ export default function App() {
           );
         })()}
 
-        {/* TAB 4: LỊCH SỬ ĐẶT THUÊ / GIỎ HÀNG (CHỈ DÀNH CHO KHÁCH HÀNG ĐÃ ĐĂNG NHẬP) */}
         {activeTab === 'history' && currentUser?.vaiTro === 'Customer' && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
@@ -2673,7 +2580,6 @@ export default function App() {
                 </p>
               </div>
 
-              {/* Tra cứu đơn */}
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                 <input
                   type="text"
@@ -2700,7 +2606,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Thông tin tài khoản đang tra cứu */}
             {currentUser && (
               <div style={{ background: '#f8fafc', border: '1px solid var(--border)', padding: '10px 14px', borderRadius: '8px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', fontSize: '0.85rem' }}>
                 <div>
@@ -2712,7 +2617,6 @@ export default function App() {
               </div>
             )}
 
-            {/* Trạng thái tải dữ liệu */}
             {lichSuLoading ? (
               <div style={{ textAlign: 'center', padding: '60px 20px', background: 'white', borderRadius: '12px', border: '1px solid var(--border)' }}>
                 <Clock size={32} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
@@ -2748,7 +2652,6 @@ export default function App() {
                       boxShadow: '0 1px 3px rgba(0,0,0,0.04)' 
                     }}
                   >
-                    {/* Header Card */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px', borderBottom: '1px solid #f1f5f9', paddingBottom: '12px', marginBottom: '14px' }}>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
@@ -2794,7 +2697,6 @@ export default function App() {
                         </div>
                       </div>
 
-                      {/* Nút xem/tải PDF & Nút thanh toán VNPAY (nếu chưa thanh toán) */}
                       <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                         {don.trangThai === 'ChoThanhToan' && (
                           <button
@@ -2835,7 +2737,6 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Danh sách thiết bị thuê */}
                     <div style={{ overflowX: 'auto', marginBottom: '14px' }}>
                       <table style={{ width: '100%', fontSize: '0.85rem', borderCollapse: 'collapse' }}>
                         <thead>
@@ -2872,7 +2773,6 @@ export default function App() {
                       </table>
                     </div>
 
-                    {/* Tổng kết chi phí */}
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '20px', fontSize: '0.85rem', background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', flexWrap: 'wrap' }}>
                       <div>Tiền thuê: <strong>{Number(don.tongTienThue).toLocaleString('vi-VN')} đ</strong></div>
                       <div>Tiền cọc bàn giao: <strong style={{ color: '#047857' }}>{Number(don.tongTienCoc).toLocaleString('vi-VN')} đ</strong></div>
@@ -2886,7 +2786,6 @@ export default function App() {
         )}
       </main>
 
-      {/* 3. MODAL GIỎ HÀNG & THÔNG TIN KHÁCH THUÊ */}
       {showCartModal && (
         <div className="modal-overlay" onClick={() => setShowCartModal(false)}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
@@ -2913,7 +2812,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Form Thông tin Khách hàng */}
             <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '8px', marginBottom: '16px', border: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
                 <h4 style={{ fontSize: '0.85rem', fontWeight: 700, margin: 0, color: '#0f172a' }}>
@@ -3003,7 +2901,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Danh sách thiết bị trong giỏ */}
             {cart.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '30px 10px' }}>
                 <p style={{ color: 'var(--text-muted)', marginBottom: '14px', fontSize: '0.9rem' }}>
@@ -3058,7 +2955,6 @@ export default function App() {
                   ))}
                 </div>
 
-                {/* TÙY CHỌN VẬN CHUYỂN GHN SANDBOX (TUẦN 9) */}
                 <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px', marginBottom: '14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
                     <Truck size={16} color="#059669" />
@@ -3139,7 +3035,6 @@ export default function App() {
                   )}
                 </div>
 
-                {/* TÙY CHỌN PHƯƠNG THỨC THANH TOÁN VNPAY SANDBOX (TUẦN 9) */}
                 <div style={{ background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '8px', padding: '12px', marginBottom: '14px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
                     <CreditCard size={16} color="#0284c7" />
@@ -3195,7 +3090,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Bảng chi phí */}
                 <div style={{ background: '#f1f5f9', padding: '14px', borderRadius: '8px', marginBottom: '18px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px', fontSize: '0.85rem' }}>
                     <span>Thời gian thuê:</span>
@@ -3278,7 +3172,6 @@ export default function App() {
         </div>
       )}
 
-      {/* 4. MODAL ĐĂNG NHẬP / ĐĂNG KÝ / QUÊN MẬT KHẨU VÀ PHÂN QUYỀN RBAC */}
       {showAuthModal && (
         <div className="modal-overlay" onClick={() => setShowAuthModal(false)}>
           <div className="modal-content" style={{ maxWidth: '440px' }} onClick={(e) => e.stopPropagation()}>
@@ -3291,7 +3184,6 @@ export default function App() {
               </button>
             </div>
 
-            {/* Switch Tab Đăng nhập / Đăng ký (ẩn khi đang ở màn hình quên mật khẩu) */}
             {authMode !== 'forgot' && (
               <div className="auth-switch-tabs">
                 <button
@@ -3566,7 +3458,6 @@ export default function App() {
         </div>
       )}
 
-      {/* 5. MODAL XÁC NHẬN ĐƠN THUÊ & XEM BIÊN BẢN CỦA KHÁCH HÀNG */}
       {orderSuccess && (
         <div className="modal-overlay" onClick={() => setOrderSuccess(null)}>
           <div className="modal-content" style={{ maxWidth: '800px' }} onClick={(e) => e.stopPropagation()}>
@@ -3648,7 +3539,6 @@ export default function App() {
         </div>
       )}
 
-      {/* 5.1. MODAL CHUYỂN TIẾP THANH TOÁN VNPAY SANDBOX (TUẦN 9) */}
       {vnpayModal.isOpen && (
         <div className="modal-overlay" onClick={() => setVnpayModal({ ...vnpayModal, isOpen: false })}>
           <div className="modal-content" style={{ maxWidth: '580px' }} onClick={(e) => e.stopPropagation()}>
@@ -3676,7 +3566,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Hướng dẫn thẻ test VNPAY Sandbox */}
             <div style={{ background: '#f8fafc', border: '1px dashed #cbd5e1', borderRadius: '8px', padding: '12px', marginBottom: '16px', fontSize: '0.8rem' }}>
               <div style={{ fontWeight: 700, color: '#334155', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <CreditCard size={15} color="#0284c7" />
@@ -3692,7 +3581,6 @@ export default function App() {
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {/* Nút 1: Mở Cổng VNPAY Sandbox chính thức (Có mã VNPAY-QR & Thẻ ATM NCB) */}
               <a
                 href={vnpayModal.paymentUrl}
                 target="_blank"
@@ -3732,7 +3620,6 @@ export default function App() {
         </div>
       )}
 
-      {/* 5.2. MODAL KẾT QUẢ THANH TOÁN VNPAY SANDBOX (TUẦN 9) */}
       {vnpayResultModal && (
         <div className="modal-overlay" onClick={() => setVnpayResultModal(null)}>
           <div className="modal-content" style={{ maxWidth: '520px' }} onClick={(e) => e.stopPropagation()}>
@@ -3801,7 +3688,6 @@ export default function App() {
         </div>
       )}
 
-      {/* 5.3. MODAL XEM CHI TIẾT THIẾT BỊ */}
       {viewingProduct && (
         <div className="modal-overlay" onClick={() => setViewingProduct(null)}>
           <div 
@@ -3827,7 +3713,6 @@ export default function App() {
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 320px) 1fr', gap: '22px', alignItems: 'start', padding: '16px 0' }}>
-              {/* Cột trái: Ảnh và các huy hiệu */}
               <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '16px', textAlign: 'center' }}>
                 <div style={{ height: '240px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', borderRadius: '8px', overflow: 'hidden' }}>
                   <img 
@@ -3849,7 +3734,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Cột phải: Thông số, bảng giá, phụ kiện */}
               <div>
                 <h3 style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a', margin: '0 0 10px 0' }}>
                   {viewingProduct.tenThietBi}
@@ -3958,7 +3842,6 @@ export default function App() {
         </div>
       )}
 
-      {/* 6. HỖ TRỢ TƯ VẤN DÃ NGOẠI */}
       {!isAdminOrStaff && (
         <AiCampingChatbot iotData={iotData} thietBiList={thietBiList} />
       )}
