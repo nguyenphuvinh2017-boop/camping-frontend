@@ -1058,7 +1058,9 @@ export default function App() {
       <header className="header">
         <div className="container header-content">
           <div className="logo-area" onClick={() => setActiveTab('customer')}>
-            <div className="logo-badge">⛺</div>
+            <div className="logo-badge">
+              <Tent size={22} strokeWidth={2.2} />
+            </div>
             <div className="logo-text">
               <h1>Trạm dã ngoại và IoT</h1>
               <p>Hệ thống thuê thiết bị dã ngoại và giám sát vi khí hậu</p>
