@@ -2381,8 +2381,10 @@ export default function App() {
         {/* TAB 4: GIÁM SÁT TRẠM IOT REALTIME */}
         {activeTab === 'iot' && (() => {
           const iotDate = iotData ? parseUtcDate(iotData.thoiGianDo) : null;
-          const diffSeconds = iotDate ? Math.floor((new Date() - iotDate) / 1000) : 999999;
-          const isIotOnline = diffSeconds >= 0 && diffSeconds < 5; // Phản hồi cực nhanh: quá 5 giây không có tin mới là ngoại tuyến ngay
+          const diffSeconds = typeof iotData?.secondsAgo === 'number'
+            ? iotData.secondsAgo
+            : (iotDate ? Math.floor((new Date() - iotDate) / 1000) : 999999);
+          const isIotOnline = diffSeconds >= -5 && diffSeconds < 15; // Phù hợp chu kỳ gửi 5s của ESP32 và độ trễ mạng di động 4G
 
           return (
             <div>
