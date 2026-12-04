@@ -46,7 +46,8 @@ import {
 } from 'lucide-react';
 import AiCampingChatbot from './AiCampingChatbot';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000/api';
+const rawApiBase = (import.meta.env.VITE_API_BASE || 'http://localhost:5000/api').trim().replace(/\/+$/, '');
+const API_BASE = rawApiBase.endsWith('/api') ? rawApiBase : `${rawApiBase}/api`;
 
 const removeVietnameseTones = (str) => {
   if (!str) return '';
