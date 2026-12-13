@@ -738,7 +738,9 @@ export default function App() {
         email: emailKhach.trim(),
         ngayBatDau: ngayNhan,
         ngayKetThuc: ngayTra,
-        phuongThucThanhToan: paymentMethod, // 'VNPAY' hoặc 'TAI_QUAY'
+        phuongThucThanhToan: paymentMethod,
+        hinhThucNhan: deliveryMethod,
+        khuVucGiao: deliveryLocation,
         danhSachMon: cart.map((x) => ({
           maThietBi: x.maThietBi,
           soLuong: x.soLuong
